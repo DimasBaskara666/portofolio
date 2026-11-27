@@ -9,24 +9,24 @@ export const competencies: CompetencyGroup[] = [
       'Ingestion, transformation, tabular manipulation, and analytical storage with focus on data integrity and schema validation.',
     skills: [
       {
-        name: 'Python (pandas / Polars)',
-        context: 'Tabular data transformation, automated batch cleansing, and file ingestion pipelines.',
+        name: 'Python (pandas / pyodbc / pytest)',
+        context: 'Tabular data transformation, SQL Server CLI orchestration, and automated reconciliation testing.',
       },
       {
-        name: 'SQL & Relational Databases (PostgreSQL / SQLite)',
-        context: 'Relational schema design, normalization, table constraints, and analytical query authoring.',
+        name: 'SQL & Data Warehousing (SQL Server T-SQL / PostgreSQL)',
+        context: 'Stored Procedures, Window Functions, CTEs, non-clustered indexing, and Kimball Star Schema design.',
       },
       {
-        name: 'Embedded Analytical Storage (DuckDB)',
-        context: 'Columnar storage queries, Parquet file processing, and local analytical transformation.',
+        name: 'Medallion Architecture & SCD Type 2',
+        context: 'Multi-layer Bronze-Silver-Gold pipelines with Unknown Member handling and historical dimension tracking.',
       },
       {
-        name: 'Data Validation & Schemas (Pydantic)',
-        context: 'Enforcing data contracts, record validation rules, and structured schema definitions.',
+        name: 'Data Quality Quarantine & Contracts',
+        context: 'Dual-stream validation routing malformed records into quarantine tables with standardized error codes.',
       },
       {
         name: 'Pipeline Orchestration & Batch Workflows',
-        context: 'Dependency-ordered step execution, reproducible runs, and artifact logging.',
+        context: 'Dependency-ordered step execution, centralized audit logging, and reproducible batch runs.',
       },
     ],
   },

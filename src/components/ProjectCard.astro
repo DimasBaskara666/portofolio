@@ -23,7 +23,7 @@ function getMaturity(id: string, status?: string): { label: string; pillClass: s
   if (id === 'research-collaboration-analyzer') {
     return { label: 'Private case study', pillClass: 'pill-private' };
   }
-  if (status === 'planned' || id === 'data-pipeline') {
+  if (status === 'planned') {
     return { label: 'Planned specification', pillClass: 'pill-planned' };
   }
   return { label: 'Completed project', pillClass: 'pill-completed' };
@@ -80,7 +80,7 @@ const hasYear = project.year && project.year !== 'Planned';
           <span>Repository</span>
           <span class="link-glyph" aria-hidden="true">↗</span>
         </a>
-      ) : project.id === 'data-pipeline' ? (
+      ) : project.status === 'planned' ? (
         <span class="project-note font-mono text-xs text-muted">
           Architecture specification
         </span>

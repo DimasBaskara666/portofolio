@@ -7,12 +7,12 @@ import { profile } from '../data/profile';
 
 const allProjects = await getCollection('projects');
 
-// Prioritize lead data engineering, thesis NLP research, desktop case study, then planned pipeline
+// Prioritize flagship Data Warehouse, automated news pipeline, thesis NLP research, and desktop case study
 const projectOrder = [
+  'nusantara-retail-data-pipeline',
   'mecut-radar',
   'topic-modeling-researcher-recommendation',
   'research-collaboration-analyzer',
-  'data-pipeline',
 ];
 
 const sortedProjects = [...allProjects].sort((a, b) => {
