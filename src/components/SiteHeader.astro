@@ -49,10 +49,12 @@ const isWork = activeNav === 'work' || (!isAbout && (currentPath === '/' || curr
         type="button"
         class="mode"
         id="theme-toggle"
+        title="Toggle light/dark theme"
         aria-pressed="false"
         aria-label="Switch to dark mode (After hours)"
       >
-        After hours
+        <span class="mode-dot" aria-hidden="true">◐</span>
+        <span class="mode-text">After hours</span>
       </button>
     </nav>
   </header>
@@ -107,6 +109,9 @@ const isWork = activeNav === 'work' || (!isAbout && (currentPath === '/' || curr
   }
 
   .mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     font: inherit;
     font-size: 0.9rem;
     background: none;
@@ -116,6 +121,11 @@ const isWork = activeNav === 'work' || (!isAbout && (currentPath === '/' || curr
     border-radius: var(--radius-xs);
     cursor: pointer;
     transition: border-color var(--transition-fast);
+  }
+
+  .mode-dot {
+    font-size: 0.85em;
+    opacity: 0.75;
   }
 
   .mode:hover {
@@ -140,6 +150,13 @@ const isWork = activeNav === 'work' || (!isAbout && (currentPath === '/' || curr
     30% { opacity: 0.9; }
     38% { opacity: 0.35; }
     55%, 100% { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tube {
+      animation: none;
+      opacity: 1;
+    }
   }
 
   @media (max-width: 520px) {
@@ -174,15 +191,21 @@ const isWork = activeNav === 'work' || (!isAbout && (currentPath === '/' || curr
 
     if (!toggleBtn) return;
 
+    const modeText = toggleBtn.querySelector('.mode-text');
+
     function syncState(): void {
       const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
       const isDark = current === 'dark';
       toggleBtn?.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-      if (toggleBtn) {
-        toggleBtn.textContent = isDark ? 'Hallway' : 'After hours';
+      if (modeText) {
+        modeText.textContent = isDark ? 'Hallway' : 'After hours';
       }
       toggleBtn?.setAttribute(
         'aria-label',
+        isDark ? 'Switch to light mode (Hallway)' : 'Switch to dark mode (After hours)'
+      );
+      toggleBtn?.setAttribute(
+        'title',
         isDark ? 'Switch to light mode (Hallway)' : 'Switch to dark mode (After hours)'
       );
     }

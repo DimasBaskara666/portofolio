@@ -24,7 +24,9 @@ const metricLines = metricText.split('\n');
       rel={isExternal ? 'noopener noreferrer' : undefined}
     >
       <span>
-        <span class="row-title">{project.title}</span>
+        <span class="row-title">
+          {project.title}<span class="mobile-arrow dim" aria-hidden="true"> &rarr;</span>
+        </span>
         <span class="row-desc dim">{project.summary}</span>
       </span>
       <span class="metric">
@@ -119,6 +121,10 @@ const metricLines = metricText.split('\n');
     text-align: right;
   }
 
+  .mobile-arrow {
+    display: none;
+  }
+
   @media (max-width: 900px) {
     .row {
       grid-template-columns: minmax(0, 1fr) auto;
@@ -138,6 +144,10 @@ const metricLines = metricText.split('\n');
 
     .row .go {
       display: none;
+    }
+
+    .mobile-arrow {
+      display: inline;
     }
   }
 </style>
