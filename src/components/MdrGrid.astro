@@ -1,0 +1,311 @@
+<figure class="term" aria-label="Data quality quarantine simulation from the Nusantara Retail warehouse">
+  <div class="term-head">
+    <span>nusantara_retail / silver</span>
+    <span>30,905 rows</span>
+  </div>
+  <div class="grid" id="mdr-grid"></div>
+  <div class="term-foot">
+    <span class="count"><span id="mdr-count">0</span> held for review</span>
+    <span>97.4% clean</span>
+  </div>
+  <p class="readout" id="mdr-readout" aria-live="polite">
+    Hover or focus a boxed value to inspect why it was quarantined.
+  </p>
+</figure>
+
+<style>
+  .term {
+    background: var(--panel);
+    color: var(--panel-ink);
+    border-radius: var(--radius-sm);
+    padding: 1.1rem 1.25rem 1rem;
+    width: min(25rem, 100%);
+    box-shadow: 0 0 0 7px var(--wall);
+    margin: 0;
+  }
+
+  .term-head,
+  .term-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--panel-dim);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 0.15rem 0.1rem;
+    margin: 1.1rem 0 1rem;
+    font-family: var(--font-mono);
+    font-size: clamp(1rem, 3.6vw, 1.22rem);
+  }
+
+  :global(.mdr-cell) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+    color: var(--panel-ink);
+    font-variant-numeric: tabular-nums;
+    transition: opacity 0.5s;
+  }
+
+  :global(.mdr-cell.faint) {
+    opacity: 0.58;
+  }
+
+  :global(button.mdr-cell) {
+    font: inherit;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
+    padding: 0;
+    cursor: default;
+    color: var(--panel-ink);
+  }
+
+  :global(button.mdr-cell.held) {
+    background: var(--panel-ink);
+    color: var(--panel);
+    cursor: help;
+    transition: background-color 0.35s, color 0.35s;
+  }
+
+  :global(button.mdr-cell.held:hover),
+  :global(button.mdr-cell.held:focus-visible),
+  :global(button.mdr-cell.held[aria-expanded="true"]) {
+    outline: 2px solid var(--panel-ink);
+    outline-offset: 2px;
+  }
+
+  .term-foot {
+    border-top: 1px solid var(--panel-rule);
+    padding-top: 0.7rem;
+    align-items: baseline;
+  }
+
+  .count {
+    color: var(--panel-ink);
+    font-size: 0.82rem;
+  }
+
+  .readout {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--panel-dim);
+    min-height: 3.4em;
+    margin-top: 0.6rem;
+    line-height: 1.5;
+  }
+
+  .readout :global(b) {
+    font-weight: 500;
+    color: var(--panel-ink);
+  }
+</style>
+
+<script>
+  interface HeldCell {
+    g: string;
+    code: string;
+    table: string;
+    rule: string;
+    n: string;
+  }
+
+  let mdrDriftTimer: number | undefined;
+  let mdrStopTimer: number | undefined;
+  let mdrTimers: number[] = [];
+
+  function cleanupMdrTimers(): void {
+    if (mdrDriftTimer) clearInterval(mdrDriftTimer);
+    if (mdrStopTimer) clearTimeout(mdrStopTimer);
+    mdrTimers.forEach((id) => clearTimeout(id));
+    mdrTimers = [];
+  }
+
+  function initMdrGrid(): void {
+    const grid = document.getElementById('mdr-grid');
+    const readout = document.getElementById('mdr-readout');
+    const countEl = document.getElementById('mdr-count');
+    if (!grid || !readout || !countEl) return;
+    if (grid.dataset.initialized === 'true') return;
+    grid.dataset.initialized = 'true';
+
+    cleanupMdrTimers();
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const COLS = 9;
+    const ROWS = 6;
+    const held: Record<string, HeldCell> = {
+      '0,7': {
+        g: '?',
+        code: 'ERR_NIK_INVALID',
+        table: 'crm_customers',
+        rule: 'NIK must be 16 numeric digits',
+        n: '83 customers held',
+      },
+      '2,4': {
+        g: '#',
+        code: 'ERR_INVALID_DATE_FORMAT',
+        table: 'pos_transactions',
+        rule: 'date unparseable by TRY_CONVERT',
+        n: '92 transactions held',
+      },
+      '1,2': {
+        g: '−',
+        code: 'ERR_QTY_NON_POSITIVE',
+        table: 'pos_transaction_items',
+        rule: 'quantity must be above zero',
+        n: '631 line items held',
+      },
+      '5,3': {
+        g: '#',
+        code: 'ERR_BIRTH_DATE_INVALID',
+        table: 'crm_customers',
+        rule: 'birth date missing or future-dated',
+        n: '83 customers held',
+      },
+      '3,1': {
+        g: '?',
+        code: 'ERR_ORPHAN_SKU',
+        table: 'pos_transaction_items',
+        rule: 'SKU not found in crm_products',
+        n: '631 line items held',
+      },
+      '4,6': {
+        g: '0',
+        code: 'ERR_PRICE_ZERO_OR_NEGATIVE',
+        table: 'pos_transaction_items',
+        rule: 'unit price must be above zero',
+        n: '631 line items held',
+      },
+    };
+
+    const order = ['0,7', '2,4', '1,2', '5,3', '3,1', '4,6'];
+    const share = [42, 92, 211, 41, 210, 210]; // Sums to 806 quarantined rows
+    const DEFAULT_PROMPT = 'Hover or focus a boxed value to inspect why it was quarantined.';
+
+    const plain: HTMLSpanElement[] = [];
+    const heldEls: Record<string, HTMLButtonElement> = {};
+
+    const rnd = () => String(Math.floor(Math.random() * 10));
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const key = `${r},${c}`;
+        if (held[key]) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mdr-cell';
+          btn.textContent = rnd();
+          btn.dataset.key = key;
+          btn.setAttribute('aria-expanded', 'false');
+          btn.setAttribute('aria-label', `Held value: ${held[key].code}`);
+          btn.tabIndex = -1;
+          heldEls[key] = btn;
+          grid.appendChild(btn);
+        } else {
+          const span = document.createElement('span');
+          span.className = `mdr-cell${Math.random() < 0.3 ? ' faint' : ''}`;
+          span.textContent = rnd();
+          span.setAttribute('aria-hidden', 'true');
+          plain.push(span);
+          grid.appendChild(span);
+        }
+      }
+    }
+
+    function show(el: HTMLButtonElement): void {
+      const key = el.dataset.key;
+      if (!key || !held[key]) return;
+      const d = held[key];
+      Object.values(heldEls).forEach((item) => item.setAttribute('aria-expanded', 'false'));
+      el.setAttribute('aria-expanded', 'true');
+      if (readout) {
+        readout.innerHTML = '';
+        const b = document.createElement('b');
+        b.textContent = d.code;
+        readout.appendChild(b);
+        readout.appendChild(document.createElement('br'));
+        readout.appendChild(document.createTextNode(`${d.table}: ${d.rule}. ${d.n}.`));
+      }
+    }
+
+    function hide(el: HTMLButtonElement): void {
+      el.setAttribute('aria-expanded', 'false');
+      if (readout) readout.textContent = DEFAULT_PROMPT;
+    }
+
+    function hold(key: string): void {
+      const el = heldEls[key];
+      if (!el || !held[key]) return;
+      el.classList.add('held');
+      el.textContent = held[key].g;
+      el.tabIndex = 0;
+      el.addEventListener('mouseenter', () => show(el));
+      el.addEventListener('focus', () => show(el));
+      el.addEventListener('mouseleave', () => {
+        if (document.activeElement !== el) hide(el);
+      });
+      el.addEventListener('blur', () => hide(el));
+      el.addEventListener('click', () => show(el));
+    }
+
+    let total = 0;
+    function countTo(target: number, ms: number): void {
+      const start = total;
+      const t0 = performance.now();
+      function step(t: number): void {
+        const p = Math.min(1, (t - t0) / ms);
+        if (countEl) {
+          countEl.textContent = Math.round(start + (target - start) * p).toLocaleString('en-US');
+        }
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+      total = target;
+    }
+
+    if (reduce) {
+      order.forEach(hold);
+      countEl.textContent = '806';
+      total = 806;
+    } else {
+      mdrDriftTimer = window.setInterval(() => {
+        for (let i = 0; i < 4; i++) {
+          const p = plain[Math.floor(Math.random() * plain.length)];
+          if (p) {
+            p.textContent = rnd();
+            p.classList.toggle('faint');
+          }
+        }
+      }, 140);
+
+      let acc = 0;
+      order.forEach((k, i) => {
+        const tid = window.setTimeout(() => {
+          hold(k);
+          acc += share[i];
+          countTo(acc, 420);
+        }, 900 + i * 480);
+        mdrTimers.push(tid);
+      });
+
+      mdrStopTimer = window.setTimeout(() => {
+        if (mdrDriftTimer) clearInterval(mdrDriftTimer);
+      }, 900 + order.length * 480 + 600);
+    }
+  }
+
+  document.addEventListener('astro:before-swap', cleanupMdrTimers);
+  document.addEventListener('astro:page-load', initMdrGrid);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMdrGrid);
+  } else {
+    initMdrGrid();
+  }
+</script>

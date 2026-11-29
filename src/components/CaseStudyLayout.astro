@@ -1,0 +1,310 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+import type { ProjectMetric } from '../types';
+
+interface Props {
+  title: string;
+  description: string;
+  year: string;
+  contextLabel: string;
+  problemStatement: string;
+  githubUrl?: string;
+  technologies: string[];
+  metrics: ProjectMetric[];
+}
+
+const {
+  title,
+  description,
+  year,
+  contextLabel,
+  problemStatement,
+  githubUrl,
+  technologies,
+  metrics,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={`${title} | ${profile.name}`}
+  description={description}
+  pageType="article"
+  activeNav="work"
+>
+  <div class="wrap case-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/" class="back-link">&larr; Back to work</a>
+      <span class="mono dim">{year}</span>
+    </nav>
+
+    <header class="case-header">
+      <p class="case-context mono dim">{contextLabel}</p>
+      <h1>{title}</h1>
+      <p class="case-problem">{problemStatement}</p>
+
+      <div class="case-actions">
+        {githubUrl && (
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="btn">
+            View repository on GitHub
+          </a>
+        )}
+        <div class="tech-list" aria-label="Technologies">
+          {technologies.map((tech) => (
+            <span class="tech-tag mono">{tech}</span>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    <ul class="metrics-strip" aria-label="Key pipeline metrics">
+      {metrics.map((m) => (
+        <li>
+          <span class="metric-label mono dim">{m.label}</span>
+          <strong class="metric-val">{m.value}</strong>
+        </li>
+      ))}
+    </ul>
+
+    <div class="case-body">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .case-page {
+    padding-top: 3rem;
+  }
+
+  .breadcrumb {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.92rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .back-link {
+    text-decoration: none;
+    color: var(--ink-2);
+  }
+
+  .back-link:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+
+  .case-header {
+    padding-bottom: 3rem;
+  }
+
+  .case-context {
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-weight: 400;
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    margin: 0 0 1.4rem;
+    max-width: 24ch;
+  }
+
+  .case-problem {
+    font-size: 1.2rem;
+    line-height: 1.5;
+    max-width: 56ch;
+    color: var(--ink);
+  }
+
+  .case-actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--bg);
+    text-decoration: none;
+    padding: 0.68rem 1.15rem;
+    border-radius: var(--radius-xs);
+    font-size: 0.95rem;
+    transition: opacity var(--transition-fast);
+  }
+
+  .btn:hover {
+    opacity: 0.88;
+  }
+
+  .tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tech-tag {
+    font-size: 0.78rem;
+    padding: 0.2rem 0.55rem;
+    background: var(--wall);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-xs);
+    color: var(--ink);
+  }
+
+  .metrics-strip {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+  }
+
+  .metrics-strip li {
+    padding: 1.25rem 1.25rem 1.35rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .metrics-strip li + li {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--rule);
+  }
+
+  .metric-label {
+    font-size: 0.78rem;
+  }
+
+  .metric-val {
+    font-weight: 400;
+    font-size: 0.96rem;
+    line-height: 1.35;
+  }
+
+  .case-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4.5rem;
+    padding-top: 4rem;
+  }
+
+  .case-body :global(section h2) {
+    font-weight: 400;
+    font-size: 1.45rem;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.25rem;
+  }
+
+  .case-body :global(.diagram-frame) {
+    background: var(--wall);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem;
+  }
+
+  .case-body :global(.diagram-frame img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-xs);
+  }
+
+  .case-body :global(.decision-list) {
+    border-top: 1px solid var(--ink);
+  }
+
+  .case-body :global(.decision-row) {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 1.5rem 2.5rem;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+  }
+
+  .case-body :global(.decision-title) {
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+
+  .case-body :global(.decision-copy) {
+    color: var(--ink-2);
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+
+  .case-body :global(.terminal-code) {
+    background: var(--panel);
+    color: var(--panel-ink);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 0 0 6px var(--wall);
+    padding: 1.15rem 1.35rem;
+    overflow-x: auto;
+  }
+
+  .case-body :global(.terminal-code-head) {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--panel-dim);
+    border-bottom: 1px solid var(--panel-rule);
+    padding-bottom: 0.65rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .case-body :global(.terminal-code pre) {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.55;
+    margin: 0;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  @media (max-width: 900px) {
+    .metrics-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .metrics-strip li:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .metrics-strip li:nth-child(n + 3) {
+      border-top: 1px solid var(--rule);
+    }
+
+    .case-body :global(.decision-row) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .metrics-strip {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .metrics-strip li,
+    .metrics-strip li + li {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .metrics-strip li + li {
+      border-top: 1px solid var(--rule);
+    }
+  }
+</style>

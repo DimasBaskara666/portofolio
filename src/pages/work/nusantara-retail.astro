@@ -1,0 +1,125 @@
+---
+import CaseStudyLayout from '../../components/CaseStudyLayout.astro';
+
+const sqlSnippet = `-- SCD Type 2 history derivation using LEAD() window function
+;WITH customer_history AS (
+    SELECT
+        c.customer_id, c.nik, c.full_name, a.city, a.province,
+        COALESCE(a.effective_date, c.registration_date) AS valid_from,
+        LEAD(a.effective_date) OVER (
+            PARTITION BY c.customer_id ORDER BY a.effective_date
+        ) AS next_effective_date
+    FROM silver.crm_customers c
+    LEFT JOIN silver.crm_customer_addresses a ON c.customer_id = a.customer_id
+)
+INSERT INTO gold.dim_customer (
+    customer_id, nik, full_name, city, province, valid_from, valid_to, is_current
+)
+SELECT
+    customer_id, nik, full_name, city, province, valid_from,
+    CASE WHEN next_effective_date IS NOT NULL
+         THEN DATEADD(DAY, -1, next_effective_date)
+         ELSE CAST('9999-12-31' AS DATE) END AS valid_to,
+    CASE WHEN next_effective_date IS NOT NULL THEN 0 ELSE 1 END AS is_current
+FROM customer_history ch
+WHERE NOT EXISTS (
+    SELECT 1 FROM gold.dim_customer g
+    WHERE ch.customer_id = g.customer_id AND ch.valid_from = g.valid_from
+);`;
+
+const pytestOutput = `$ python -m pipeline.runner --layer all
+[OK] 19 stored-procedure steps logged in etl.pipeline_run (~4s)
+
+$ pytest -v
+tests/test_reconciliation.py::test_bronze_tables_populated          PASSED [ 16%]
+tests/test_reconciliation.py::test_silver_customers_reconciliation  PASSED [ 33%]
+tests/test_reconciliation.py::test_silver_items_reconciliation      PASSED [ 50%]
+tests/test_reconciliation.py::test_gold_unknown_member_exists       PASSED [ 66%]
+tests/test_reconciliation.py::test_gold_scd2_historical_versions    PASSED [ 83%]
+tests/test_reconciliation.py::test_gold_fact_sales_integrity        PASSED [100%]
+
+========================= 6 passed in 0.93s =========================`;
+---
+
+<CaseStudyLayout
+  title="Nusantara Retail Data Pipeline & Warehouse"
+  description="Medallion SQL Server data warehouse with quarantine routing, SCD Type 2 customer tracking, Kimball star schema, and pytest reconciliation."
+  year="Nov 2026"
+  contextLabel="Case study 01 / Microsoft SQL Server + Python"
+  problemStatement="Indonesian modern retail POS and CRM CSV exports arrive with invalid 16-digit NIK identifiers, mixed date formats, and orphan SKUs. Rather than silently discarding malformed rows and skewing historical revenue, this warehouse enforces full row-level accounting across clean Silver tables and explicit quarantine storage."
+  githubUrl="https://github.com/DimasBaskara666/nusantara-retail-data-pipeline"
+  technologies={[
+    'Microsoft SQL Server',
+    'T-SQL',
+    'Python',
+    'pyodbc',
+    'pytest',
+    'Kimball Star Schema',
+    'SCD Type 2',
+  ]}
+  metrics={[
+    { label: 'Bronze ingestion', value: '30,905 raw rows (7 CSVs)' },
+    { label: 'Quarantine audit', value: '806 held + 160 deduplicated' },
+    { label: 'Gold fact table', value: '18,618 items (Rp 827M net)' },
+    { label: 'Verification', value: '~4s CLI run · 6/6 pytest' },
+  ]}
+>
+  <section aria-labelledby="arch-heading">
+    <h2 id="arch-heading">Pipeline architecture and row accounting</h2>
+    <div class="diagram-frame">
+      <img
+        src="/diagrams/nusantara-architecture.svg"
+        alt="Architecture diagram showing 30,905 CSV rows flowing through Bronze staging, Silver conformance and 806 quarantined records into Gold Kimball Star Schema and 4 serving views."
+        loading="lazy"
+      />
+    </div>
+  </section>
+
+  <section aria-labelledby="decisions-heading">
+    <h2 id="decisions-heading">Three engineering decisions</h2>
+    <div class="decision-list">
+      <div class="decision-row">
+        <div class="decision-title">Quarantine routing instead of silent drops</div>
+        <div class="decision-copy">
+          Dual-stream Silver stored procedures divert 83 malformed customers, 92 unparseable transactions, and 631 defective items into <code>silver_quarantine</code> tables tagged with standardized codes (<code>ERR_NIK_INVALID</code>, <code>ERR_ORPHAN_SKU</code>, <code>ERR_QTY_NON_POSITIVE</code>) so every Bronze row balances cleanly.
+        </div>
+      </div>
+
+      <div class="decision-row">
+        <div class="decision-title">Point-in-time SCD Type 2 and unknown member (-1)</div>
+        <div class="decision-copy">
+          Using <code>LEAD()</code> over customer address changes preserves 198 historical relocations inside <code>gold.dim_customer</code>. Walk-in purchases without customer identifiers map deterministically to surrogate key <code>-1</code> instead of breaking fact table foreign keys.
+        </div>
+      </div>
+
+      <div class="decision-row">
+        <div class="decision-title">Updatable Bronze views for RFC-4180 BULK INSERT</div>
+        <div class="decision-copy">
+          Staging tables store audit columns (<code>_ingested_at</code>, <code>_source_file</code>, <code>_batch_id</code>) with default constraints, while native <code>BULK INSERT FORMAT='CSV'</code> targets lightweight projections through updatable views to avoid column count mismatches.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="sql-heading">
+    <h2 id="sql-heading">T-SQL implementation excerpt</h2>
+    <div class="terminal-code">
+      <div class="terminal-code-head">
+        <span>sql/04_gold/02_sp_load_gold_dimensions.sql</span>
+        <span>SCD Type 2 · Idempotent insert</span>
+      </div>
+      <pre><code>{sqlSnippet}</code></pre>
+    </div>
+  </section>
+
+  <section aria-labelledby="qa-heading">
+    <h2 id="qa-heading">Automated orchestration and reconciliation</h2>
+    <div class="terminal-code">
+      <div class="terminal-code-head">
+        <span>python -m pipeline.runner + pytest</span>
+        <span>Verified against SQLEXPRESS</span>
+      </div>
+      <pre><code>{pytestOutput}</code></pre>
+    </div>
+  </section>
+</CaseStudyLayout>

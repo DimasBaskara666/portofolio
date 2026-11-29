@@ -8,8 +8,11 @@ const projects = defineCollection({
     z.object({
       title: z.string(),
       domain: z.enum(['data', 'software', 'ai']),
+      category: z.enum(['work', 'research']).default('work'),
       year: z.string(),
       summary: z.string(),
+      rowMetric: z.string().optional(),
+      caseStudyUrl: z.string().optional(),
       technicalContext: z.string().optional(),
       status: z.enum(['completed', 'in-progress', 'planned']).optional(),
       metrics: z

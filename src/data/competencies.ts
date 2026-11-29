@@ -6,27 +6,27 @@ export const competencies: CompetencyGroup[] = [
     title: 'Data Engineering',
     pillar: 'data',
     description:
-      'Ingestion, transformation, tabular manipulation, and analytical storage with focus on data integrity and schema validation.',
+      'Automated batch ingestion, schema conformance, quarantine error isolation, and dimensional warehousing.',
     skills: [
       {
-        name: 'Python (pandas / pyodbc / pytest)',
-        context: 'Tabular data transformation, SQL Server CLI orchestration, and automated reconciliation testing.',
+        name: 'SQL Server (T-SQL) & PostgreSQL',
+        context: 'Stored Procedures, Window Functions (LEAD, LAG, ROW_NUMBER), CTEs, and non-clustered indexing.',
       },
       {
-        name: 'SQL & Data Warehousing (SQL Server T-SQL / PostgreSQL)',
-        context: 'Stored Procedures, Window Functions, CTEs, non-clustered indexing, and Kimball Star Schema design.',
+        name: 'Python (pyodbc, pandas, pytest)',
+        context: 'CLI pipeline orchestration, multi-step batch runners, and automated row reconciliation checks.',
       },
       {
         name: 'Medallion Architecture & SCD Type 2',
-        context: 'Multi-layer Bronze-Silver-Gold pipelines with Unknown Member handling and historical dimension tracking.',
+        context: 'Bronze-Silver-Gold table separation, Unknown Member (-1) handling, and customer history tracking.',
       },
       {
-        name: 'Data Quality Quarantine & Contracts',
-        context: 'Dual-stream validation routing malformed records into quarantine tables with standardized error codes.',
+        name: 'Data Quality Quarantine & Control',
+        context: 'Dual-stream validation routing malformed rows with error codes and centralized etl.pipeline_run audit logs.',
       },
       {
-        name: 'Pipeline Orchestration & Batch Workflows',
-        context: 'Dependency-ordered step execution, centralized audit logging, and reproducible batch runs.',
+        name: 'Automated Batch Scheduling',
+        context: 'GitHub Actions cron pipelines, SQLite WAL state snapshots, and deterministic deduplication.',
       },
     ],
   },
@@ -35,56 +35,44 @@ export const competencies: CompetencyGroup[] = [
     title: 'Software Engineering',
     pillar: 'software',
     description:
-      'Application architecture, modular service design, desktop tooling, and containerized development environments.',
+      'Modular Python applications, REST service contracts, desktop tools, and versioned delivery.',
     skills: [
       {
-        name: 'Python / Software Design',
-        context: 'Modular architecture, object-oriented patterns, type annotations, and clean module boundaries.',
+        name: 'Python & Application Structure',
+        context: 'Typed modules, configuration-driven rules (YAML), and mocked test fixtures.',
       },
       {
-        name: 'Desktop Application Development (PyQt6)',
-        context: 'Multithreaded GUI applications, background task workers, and interactive analysis interfaces.',
+        name: 'Desktop GUI (PyQt6)',
+        context: 'Multithreaded QThread analysis tools built and copyrighted during BRIN research.',
       },
       {
-        name: 'Backend API Design (FastAPI / REST)',
-        context: 'Contract-first API endpoints, input serialization, structured response formats, and testing.',
+        name: 'Backend & Containers (FastAPI, Laravel, Docker)',
+        context: 'REST API design, SQLite-backed web apps, and reproducible container environments.',
       },
       {
-        name: 'Containerization (Docker)',
-        context: 'Reproducible development environments, dependency isolation, and multi-stage container files.',
-      },
-      {
-        name: 'Version Control & Workflows (Git / GitHub)',
-        context: 'Branch management, pull request reviews, automated CI checks, and release tagging.',
+        name: 'Version Control (Git / GitHub)',
+        context: 'Branch isolation, orphan db-state snapshots, and automated CI test checks.',
       },
     ],
   },
   {
-    id: 'ai-ml-nlp',
-    title: 'AI / ML / NLP',
+    id: 'research-ml',
+    title: 'Research & Applied ML',
     pillar: 'ai',
     description:
-      'Topic modeling, dense vector embeddings, semantic retrieval, and empirical model evaluation workflows.',
+      'Scholarly corpus engineering, neural topic modeling, and controlled ranking evaluation.',
     skills: [
       {
-        name: 'Topic Modeling (LDA, NMF, BERTopic)',
-        context: 'Comparing traditional statistical and transformer-based topic models, coherence evaluation, and document categorization.',
+        name: 'Topic Modeling (BERTopic, LDA, NMF)',
+        context: 'Benchmarked across 11,111 papers using coherence metrics and recommendation ranking.',
       },
       {
-        name: 'Semantic Embeddings (Sentence-Transformers / SPECTER)',
-        context: 'Generating dense vector representations of academic publications and scientific literature.',
+        name: 'Semantic Retrieval (Sentence-Transformers / SPECTER)',
+        context: 'Dense embedding pipelines and cosine-similarity profile matching.',
       },
       {
-        name: 'Dimensionality Reduction & Clustering (UMAP, HDBSCAN)',
-        context: 'High-dimensional projection, density-based grouping, and embedding space inspection.',
-      },
-      {
-        name: 'Machine Learning Pipelines (scikit-learn)',
-        context: 'Text feature extraction (TF-IDF), clustering, classification, and metric evaluation.',
-      },
-      {
-        name: 'Deep Learning Basics (PyTorch)',
-        context: 'Tensor operations, neural network forward passes, and embedding inference pipelines.',
+        name: 'Evaluation & Data Tooling (scikit-learn, NetworkX)',
+        context: 'NDCG@5, MRR, and graph centrality computation on bibliographic datasets.',
       },
     ],
   },

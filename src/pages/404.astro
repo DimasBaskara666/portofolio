@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+---
+
+<BaseLayout
+  title={`404 | ${profile.name}`}
+  description="Page not found."
+>
+  <div class="wrap not-found">
+    <p class="code mono dim">404 / Unassigned corridor</p>
+    <h1>This hallway does not lead anywhere.</h1>
+    <p class="note dim">
+      The requested floor record could not be located. Please return to the main floor.
+    </p>
+    <a href="/" class="btn">Return to the main floor</a>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: 6.5rem 5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+  }
+
+  .code {
+    font-size: 0.86rem;
+  }
+
+  h1 {
+    font-weight: 400;
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    max-width: 20ch;
+  }
+
+  .note {
+    font-size: 1.05rem;
+    max-width: 44ch;
+  }
+
+  .btn {
+    margin-top: 0.8rem;
+    display: inline-block;
+    background: var(--ink);
+    color: var(--bg);
+    text-decoration: none;
+    padding: 0.7rem 1.15rem;
+    border-radius: var(--radius-xs);
+    font-size: 0.95rem;
+    transition: opacity var(--transition-fast);
+  }
+
+  .btn:hover {
+    opacity: 0.88;
+  }
+</style>

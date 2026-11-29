@@ -1,0 +1,127 @@
+---
+import CaseStudyLayout from '../../components/CaseStudyLayout.astro';
+
+const steps = [
+  {
+    step: '01',
+    layer: 'Ingest',
+    title: 'Multi-source extraction',
+    detail: 'Fetches technology updates from RSS feeds, Hacker News Firebase API (newstories), and GitHub Search REST API with per-source timeouts.',
+  },
+  {
+    step: '02',
+    layer: 'Normalize',
+    title: 'Schema standardization',
+    detail: 'Converts heterogeneous payloads into uniform article records with URL canonicalization and 48-hour max-age cutoffs.',
+  },
+  {
+    step: '03',
+    layer: 'Filter',
+    title: 'Deduplication and deterministic scoring',
+    detail: 'Matches against persisted SQLite history and evaluates YAML-configured keyword weights (title match +3, description +1, category +1).',
+  },
+  {
+    step: '04',
+    layer: 'Persist',
+    title: 'SQLite WAL checkpoint and orphan Git commit',
+    detail: 'Flushes WAL logs via PRAGMA wal_checkpoint(TRUNCATE), verifies database integrity, and pushes an updated blob to refs/heads/db-state only when SHA256 changes.',
+  },
+  {
+    step: '05',
+    layer: 'Dispatch',
+    title: 'Idempotent Telegram notifications',
+    detail: 'Formats Markdown alerts and dispatches unsent qualifying items up to the batch limit while recording delivery status.',
+  },
+];
+
+const persistenceSnippet = `# Restore persisted SQLite snapshot from orphan db-state branch before run
+git show origin/db-state:data/mecut_radar.db > data/mecut_radar.db
+
+# Run pipeline (scheduled cron "23 */3 * * *" on GitHub Actions)
+python -m mecut_radar.main
+
+# Checkpoint WAL and verify SQLite file health before hashing
+sqlite3 data/mecut_radar.db "PRAGMA wal_checkpoint(TRUNCATE);"
+sqlite3 data/mecut_radar.db "PRAGMA integrity_check;"
+
+# Automated test suite with mocked external feeds
+pytest -v --cov=mecut_radar --cov-report=term-missing
+# 183 passed · 92% statement coverage`;
+---
+
+<CaseStudyLayout
+  title="MECUT Radar"
+  description="Scheduled technology news ingestion and alerting pipeline on GitHub Actions using SQLite WAL and an orphan db-state Git branch."
+  year="Sep 2026"
+  contextLabel="Case study 02 / Python + SQLite + GitHub Actions"
+  problemStatement="Automated news monitors typically require managed cloud storage or persistent VMs to avoid duplicate alerts across runs. MECUT Radar runs every three hours on ephemeral GitHub Actions runners at zero infrastructure cost by committing compacted SQLite snapshots to an isolated Git branch."
+  githubUrl="https://github.com/DimasBaskara666/mecut-radar"
+  technologies={[
+    'Python 3.11+',
+    'SQLite WAL',
+    'GitHub Actions',
+    'Telegram Bot API',
+    'YAML',
+    'pytest',
+  ]}
+  metrics={[
+    { label: 'Schedule', value: 'Cron every 3h (23 */3 * * *)' },
+    { label: 'Cloud footprint', value: 'Rp0 · orphan db-state branch' },
+    { label: 'Storage check', value: 'SQLite WAL + integrity_check' },
+    { label: 'Verification', value: '183 pytest passed · 92% cov' },
+  ]}
+>
+  <section aria-labelledby="pipeline-heading">
+    <h2 id="pipeline-heading">Pipeline execution stages</h2>
+    <div class="decision-list">
+      {steps.map((s) => (
+        <div class="decision-row">
+          <div class="decision-title mono">
+            {s.step} / {s.layer}
+          </div>
+          <div>
+            <div class="decision-title" style="margin-bottom: 0.25rem;">{s.title}</div>
+            <div class="decision-copy">{s.detail}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="decisions-heading">
+    <h2 id="decisions-heading">Three engineering decisions</h2>
+    <div class="decision-list">
+      <div class="decision-row">
+        <div class="decision-title">Orphan db-state branch instead of an external DB</div>
+        <div class="decision-copy">
+          Application code lives strictly on <code>main</code> while <code>db-state</code> holds a single root commit containing <code>data/mecut_radar.db</code> created with <code>git commit-tree</code>. SHA256 comparison skips empty pushes when no new articles qualify.
+        </div>
+      </div>
+
+      <div class="decision-row">
+        <div class="decision-title">Explicit WAL checkpointing before serialization</div>
+        <div class="decision-copy">
+          Because SQLite Write-Ahead Log files split state across auxiliary <code>-wal</code> and <code>-shm</code> files, each workflow truncates WAL frames back into the primary database file and validates <code>PRAGMA integrity_check</code> prior to commit.
+        </div>
+      </div>
+
+      <div class="decision-row">
+        <div class="decision-title">Deterministic YAML rules without LLM dependencies</div>
+        <div class="decision-copy">
+          Filtering scores title, description, and category keyword hits reproducibly from <code>config/keywords.yaml</code>, avoiding API cost, rate limits, and nondeterministic classification drift.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="persist-heading">
+    <h2 id="persist-heading">State persistence and test verification</h2>
+    <div class="terminal-code">
+      <div class="terminal-code-head">
+        <span>.github/workflows/radar.yml + pytest</span>
+        <span>Zero external infrastructure</span>
+      </div>
+      <pre><code>{persistenceSnippet}</code></pre>
+    </div>
+  </section>
+</CaseStudyLayout>

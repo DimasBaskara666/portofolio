@@ -11,10 +11,7 @@ interface Props {
   description?: string;
   canonicalUrl?: string;
   brandName?: string;
-  githubUrl?: string;
-  linkedinUrl?: string;
   emailAddress?: string;
-  currentFocus?: string;
   pageType?: 'website' | 'article' | 'profile';
   ogImage?: string;
   publishedTime?: string;
@@ -23,15 +20,12 @@ interface Props {
 }
 
 const {
-  title = "Dimas | Data Engineer",
-  description = "Personal portfolio of Dimas, an Informatics graduate specializing in Data Engineering, reproducible data processing pipelines, and applied analytics.",
+  title = `${profile.name} | Junior Data Engineer`,
+  description = 'Portfolio of Dimas Bratakusumah, Informatics graduate specializing in SQL Server data warehouses, Python ETL pipelines, and data quality engineering.',
   canonicalUrl,
-  brandName = "Dimas",
-  githubUrl = profile.githubUrl,
-  linkedinUrl = profile.linkedinUrl,
+  brandName = profile.name,
   emailAddress = profile.email,
-  currentFocus = "Reproducible data pipelines & automated batch processing",
-  pageType = "website",
+  pageType = 'website',
   ogImage,
   publishedTime,
   tags,
@@ -40,12 +34,12 @@ const {
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#181716" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#EEF0EC" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -53,26 +47,25 @@ const {
 
     <script is:inline>
       (function () {
-        function applyStoredTheme() {
+        function applyStoredMode() {
           try {
-            var stored = localStorage.getItem('theme');
-            var theme = (stored === 'light' || stored === 'dark') ? stored : 'dark';
+            var stored = localStorage.getItem('mode');
+            var theme = stored === 'dark' ? 'dark' : 'light';
             document.documentElement.dataset.theme = theme;
             var metaTheme = document.querySelector('meta[name="theme-color"]');
             if (metaTheme) {
-              metaTheme.setAttribute('content', theme === 'dark' ? '#181716' : '#f7f5f0');
+              metaTheme.setAttribute('content', theme === 'dark' ? '#0E2A30' : '#EEF0EC');
             }
           } catch (e) {
-            document.documentElement.dataset.theme = 'dark';
+            document.documentElement.dataset.theme = 'light';
           }
         }
-        applyStoredTheme();
-        document.addEventListener('astro:after-swap', applyStoredTheme);
+        applyStoredMode();
+        document.addEventListener('astro:after-swap', applyStoredMode);
       })();
     </script>
     <ClientRouter fallback="animate" />
 
-    <!-- SEO & Metadata -->
     <SEO
       title={title}
       description={description}
@@ -84,14 +77,13 @@ const {
     />
   </head>
   <body>
-    <a href="#main-content" class="skip-link font-mono">
+    <a href="#main-content" class="skip-link">
       Skip to main content
     </a>
 
     <SiteHeader
       brandName={brandName}
-      githubUrl={githubUrl}
-      linkedinUrl={linkedinUrl}
+      cvUrl={profile.cvUrl}
       activeNav={activeNav}
     />
 
@@ -99,13 +91,13 @@ const {
       <slot />
     </main>
 
-    <TelemetryFooter currentFocus={currentFocus} emailAddress={emailAddress} />
+    <TelemetryFooter emailAddress={emailAddress} />
   </body>
 </html>
 
 <style>
   #main-content {
-    min-height: 70vh;
+    min-height: 60vh;
     outline: none;
     width: 100%;
     min-width: 0;

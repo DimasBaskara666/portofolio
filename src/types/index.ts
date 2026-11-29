@@ -16,8 +16,11 @@ export interface ProjectItem {
   id: string;
   title: string;
   domain: DomainType;
+  category: 'work' | 'research';
   year: string;
   summary: string;
+  rowMetric?: string;
+  caseStudyUrl?: string;
   technicalContext?: string;
   status?: 'completed' | 'in-progress' | 'planned';
   metrics: ProjectMetric[];
