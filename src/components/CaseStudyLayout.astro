@@ -3,26 +3,36 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { profile } from '../data/profile';
 import type { ProjectMetric } from '../types';
 
+interface NextCaseStudy {
+  label: string;
+  title: string;
+  href: string;
+}
+
 interface Props {
   title: string;
   description: string;
   year: string;
+  publishedTime?: string;
   contextLabel: string;
   problemStatement: string;
   githubUrl?: string;
   technologies: string[];
   metrics: ProjectMetric[];
+  nextCaseStudy?: NextCaseStudy;
 }
 
 const {
   title,
   description,
   year,
+  publishedTime,
   contextLabel,
   problemStatement,
   githubUrl,
   technologies,
   metrics,
+  nextCaseStudy,
 } = Astro.props;
 ---
 
@@ -30,6 +40,8 @@ const {
   title={`${title} | ${profile.name}`}
   description={description}
   pageType="article"
+  publishedTime={publishedTime}
+  tags={technologies}
   activeNav="work"
 >
   <div class="wrap case-page">
@@ -69,6 +81,16 @@ const {
     <div class="case-body">
       <slot />
     </div>
+
+    <nav class="case-footer-nav" aria-label="Case study navigation">
+      <a href="/" class="back-link">&larr; All work</a>
+      {nextCaseStudy && (
+        <a href={nextCaseStudy.href} class="next-link">
+          <span class="mono dim next-label">{nextCaseStudy.label}</span>
+          <span class="next-title">{nextCaseStudy.title} &rarr;</span>
+        </a>
+      )}
+    </nav>
   </div>
 </BaseLayout>
 
@@ -128,21 +150,6 @@ const {
     flex-direction: column;
     align-items: flex-start;
     gap: 1.25rem;
-  }
-
-  .btn {
-    display: inline-block;
-    background: var(--ink);
-    color: var(--bg);
-    text-decoration: none;
-    padding: 0.68rem 1.15rem;
-    border-radius: var(--radius-xs);
-    font-size: 0.95rem;
-    transition: opacity var(--transition-fast);
-  }
-
-  .btn:hover {
-    opacity: 0.88;
   }
 
   .tech-list {
@@ -218,6 +225,119 @@ const {
     border-radius: var(--radius-xs);
   }
 
+  .case-body :global(.diagram-dark) {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .case-body :global(.diagram-light) {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .case-body :global(.diagram-dark) {
+    display: block;
+  }
+
+  .case-body :global(.table-wrap) {
+    overflow-x: auto;
+    border-top: 1px solid var(--ink);
+  }
+
+  .case-body :global(.audit-table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    text-align: left;
+  }
+
+  .case-body :global(.audit-table th),
+  .case-body :global(.audit-table td) {
+    padding: 0.85rem 1rem 0.85rem 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  .case-body :global(.audit-table th) {
+    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-2);
+  }
+
+  .case-body :global(.audit-table td.num),
+  .case-body :global(.audit-table th.num) {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .case-body :global(.audit-table tr.total-row td) {
+    border-top: 1px solid var(--ink);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .case-body :global(.stage-flow) {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .case-body :global(.stage-node) {
+    background: var(--wall);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-xs);
+    padding: 0.85rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .case-body :global(.stage-node-step) {
+    font-size: 0.74rem;
+    color: var(--ink-2);
+  }
+
+  .case-body :global(.stage-node-name) {
+    font-size: 0.96rem;
+    color: var(--ink);
+  }
+
+  .case-footer-nav {
+    margin-top: 4.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .next-link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.2rem;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .next-label {
+    font-size: 0.76rem;
+  }
+
+  .next-title {
+    font-size: 1.05rem;
+  }
+
+  .next-link:hover .next-title {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+
   .case-body :global(.decision-list) {
     border-top: 1px solid var(--ink);
   }
@@ -289,6 +409,10 @@ const {
     .case-body :global(.decision-row) {
       grid-template-columns: minmax(0, 1fr);
       gap: 0.5rem;
+    }
+
+    .case-body :global(.stage-flow) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 

@@ -37,6 +37,21 @@
   color: var(--ink-2);
 }
 
+.btn {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+  padding: 0.68rem 1.15rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.95rem;
+  transition: opacity var(--transition-fast);
+}
+
+.btn:hover {
+  opacity: 0.88;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

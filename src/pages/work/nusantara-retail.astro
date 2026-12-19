@@ -28,7 +28,23 @@ WHERE NOT EXISTS (
 );`;
 
 const pytestOutput = `$ python -m pipeline.runner --layer all
-[OK] 19 stored-procedure steps logged in etl.pipeline_run (~4s)
+2026-11-27 18:14:42 [INFO] Starting: Bronze Bulk Ingestion (batch_id=BATCH-20261127-181442)
+2026-11-27 18:14:43 [INFO] Finished: Bronze Bulk Ingestion
+2026-11-27 18:14:43 [INFO] Finished: Silver Master Data Transform
+2026-11-27 18:14:44 [INFO] Finished: Silver Customers & POS Transform + Quarantine
+2026-11-27 18:14:45 [INFO] Finished: Gold Dimensions Load (SCD Type 2 + Recursive Date)
+2026-11-27 18:14:46 [INFO] Finished: Gold Fact POS Sales Load
+
+=============================================================================
+ PIPELINE EXECUTION AUDIT SUMMARY | BATCH: BATCH-20261127-181442
+=============================================================================
+LAYER    STEP                               STATUS     READ   WRITTEN   QUAR
+-----------------------------------------------------------------------------
+SILVER   transform_crm_customers            SUCCESS       0     1,417     83
+SILVER   transform_pos_transactions         SUCCESS       0     7,908     92
+SILVER   transform_pos_transaction_items    SUCCESS       0    18,842    631
+GOLD     load_gold_fact_sales               SUCCESS  18,618    18,618      0
+=============================================================================
 
 $ pytest -v
 tests/test_reconciliation.py::test_bronze_tables_populated          PASSED [ 16%]
@@ -39,12 +55,76 @@ tests/test_reconciliation.py::test_gold_scd2_historical_versions    PASSED [ 83%
 tests/test_reconciliation.py::test_gold_fact_sales_integrity        PASSED [100%]
 
 ========================= 6 passed in 0.93s =========================`;
+
+const quarantineRows = [
+  {
+    table: 'crm_customers',
+    bronze: '1,500',
+    clean: '1,417',
+    held: '83',
+    dedup: '0',
+    codes: 'ERR_NIK_INVALID (65), ERR_BIRTH_DATE_INVALID (18)',
+  },
+  {
+    table: 'pos_transactions',
+    bronze: '8,160',
+    clean: '7,908',
+    held: '92',
+    dedup: '160',
+    codes: 'ERR_INVALID_DATE_FORMAT (92) + ROW_NUMBER() dedup (160)',
+  },
+  {
+    table: 'pos_transaction_items',
+    bronze: '19,473',
+    clean: '18,842',
+    held: '631',
+    dedup: '0',
+    codes: 'ERR_ORPHAN_SKU (304), ERR_QTY_NON_POSITIVE (243), ERR_PRICE_ZERO_OR_NEGATIVE (84)',
+  },
+  {
+    table: 'Master tables (4 CSVs)',
+    bronze: '1,772',
+    clean: '1,772',
+    held: '0',
+    dedup: '0',
+    codes: 'pos_stores (20), crm_products (35), crm_loyalty_tiers (4), crm_customer_addresses (1,713)',
+  },
+];
+
+const errorBreakdown = [
+  { code: 'ERR_ORPHAN_SKU', table: 'pos_transaction_items', rule: 'SKU not found in crm_products', count: '304' },
+  { code: 'ERR_QTY_NON_POSITIVE', table: 'pos_transaction_items', rule: 'Quantity <= 0', count: '243' },
+  { code: 'ERR_INVALID_DATE_FORMAT', table: 'pos_transactions', rule: 'Transaction date unparseable by TRY_CONVERT', count: '92' },
+  { code: 'ERR_PRICE_ZERO_OR_NEGATIVE', table: 'pos_transaction_items', rule: 'Unit price <= 0', count: '84' },
+  { code: 'ERR_NIK_INVALID', table: 'crm_customers', rule: 'NIK is not 16 numeric digits', count: '65' },
+  { code: 'ERR_BIRTH_DATE_INVALID', table: 'crm_customers', rule: 'Birth date missing or future-dated', count: '18' },
+];
+
+const servingViews = [
+  {
+    name: 'v_monthly_revenue_growth',
+    detail: 'Month-over-month revenue delta using LAG() over gold.fact_pos_sales and gold.dim_date.',
+  },
+  {
+    name: 'v_pareto_product_analysis',
+    detail: 'Cumulative 80/20 product revenue share ranking across 35 SKUs.',
+  },
+  {
+    name: 'v_regional_store_performance',
+    detail: 'Net revenue and gross margin rollups across 20 modern retail stores.',
+  },
+  {
+    name: 'v_holiday_vs_weekday_sales',
+    detail: 'Sales comparison against Indonesian public holidays flagged in the recursive dim_date table.',
+  },
+];
 ---
 
 <CaseStudyLayout
   title="Nusantara Retail Data Pipeline & Warehouse"
   description="Medallion SQL Server data warehouse with quarantine routing, SCD Type 2 customer tracking, Kimball star schema, and pytest reconciliation."
   year="Nov 2026"
+  publishedTime="2026-11-27"
   contextLabel="Case study 01 / Microsoft SQL Server + Python"
   problemStatement="Indonesian modern retail POS and CRM CSV exports arrive with invalid 16-digit NIK identifiers, mixed date formats, and orphan SKUs. Rather than silently discarding malformed rows and skewing historical revenue, this warehouse enforces full row-level accounting across clean Silver tables and explicit quarantine storage."
   githubUrl="https://github.com/DimasBaskara666/nusantara-retail-data-pipeline"
@@ -63,6 +143,11 @@ tests/test_reconciliation.py::test_gold_fact_sales_integrity        PASSED [100%
     { label: 'Gold fact table', value: '18,618 items (Rp 827M net)' },
     { label: 'Verification', value: '~4s CLI run · 6/6 pytest' },
   ]}
+  nextCaseStudy={{
+    label: 'Next case study',
+    title: 'MECUT Radar',
+    href: '/work/mecut-radar/',
+  }}
 >
   <section aria-labelledby="arch-heading">
     <h2 id="arch-heading">Pipeline architecture and row accounting</h2>
@@ -70,8 +155,89 @@ tests/test_reconciliation.py::test_gold_fact_sales_integrity        PASSED [100%
       <img
         src="/diagrams/nusantara-architecture.svg"
         alt="Architecture diagram showing 30,905 CSV rows flowing through Bronze staging, Silver conformance and 806 quarantined records into Gold Kimball Star Schema and 4 serving views."
+        width="1240"
+        height="1018"
         loading="lazy"
+        class="diagram-light"
       />
+      <img
+        src="/diagrams/nusantara-architecture-dark.svg"
+        alt="Architecture diagram showing 30,905 CSV rows flowing through Bronze staging, Silver conformance and 806 quarantined records into Gold Kimball Star Schema and 4 serving views."
+        width="1240"
+        height="1018"
+        loading="lazy"
+        class="diagram-dark"
+      />
+    </div>
+  </section>
+
+  <section aria-labelledby="quarantine-heading">
+    <h2 id="quarantine-heading">Row reconciliation by table</h2>
+    <div class="table-wrap">
+      <table class="audit-table">
+        <thead>
+          <tr>
+            <th scope="col">Source table</th>
+            <th scope="col" class="num">Bronze</th>
+            <th scope="col" class="num">Silver clean</th>
+            <th scope="col" class="num">Quarantined</th>
+            <th scope="col" class="num">Dedup</th>
+            <th scope="col">Validation rules</th>
+          </tr>
+        </thead>
+        <tbody>
+          {quarantineRows.map((row) => (
+            <tr>
+              <td class="mono">{row.table}</td>
+              <td class="num">{row.bronze}</td>
+              <td class="num">{row.clean}</td>
+              <td class="num">{row.held}</td>
+              <td class="num">{row.dedup}</td>
+              <td class="dim">{row.codes}</td>
+            </tr>
+          ))}
+          <tr class="total-row">
+            <td class="mono">Total accounted</td>
+            <td class="num">30,905</td>
+            <td class="num">29,939</td>
+            <td class="num">806</td>
+            <td class="num">160</td>
+            <td>100% balance verified by pytest (29,939 + 806 + 160 = 30,905)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="error-codes-heading">
+    <h2 id="error-codes-heading">Quarantine breakdown by error code</h2>
+    <div class="table-wrap">
+      <table class="audit-table">
+        <thead>
+          <tr>
+            <th scope="col">Error code</th>
+            <th scope="col">Quarantine table</th>
+            <th scope="col">Validation rule</th>
+            <th scope="col" class="num">Rows held</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errorBreakdown.map((item) => (
+            <tr>
+              <td class="mono">{item.code}</td>
+              <td class="mono dim">{item.table}</td>
+              <td class="dim">{item.rule}</td>
+              <td class="num">{item.count}</td>
+            </tr>
+          ))}
+          <tr class="total-row">
+            <td class="mono">Total quarantined</td>
+            <td></td>
+            <td>Every failed row retained in silver_quarantine</td>
+            <td class="num">806</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
@@ -81,21 +247,21 @@ tests/test_reconciliation.py::test_gold_fact_sales_integrity        PASSED [100%
       <div class="decision-row">
         <div class="decision-title">Quarantine routing instead of silent drops</div>
         <div class="decision-copy">
-          Dual-stream Silver stored procedures divert 83 malformed customers, 92 unparseable transactions, and 631 defective items into <code>silver_quarantine</code> tables tagged with standardized codes (<code>ERR_NIK_INVALID</code>, <code>ERR_ORPHAN_SKU</code>, <code>ERR_QTY_NON_POSITIVE</code>) so every Bronze row balances cleanly.
+          Dual-stream Silver stored procedures divert 83 malformed customers, 92 unparseable transactions, and 631 defective items into <code>silver_quarantine</code> tables tagged with standardized codes (<code>ERR_NIK_INVALID</code>, <code>ERR_ORPHAN_SKU</code>, <code>ERR_QTY_NON_POSITIVE</code>) so every Bronze row balances cleanly. Without explicit quarantine tables, missing revenue looks identical to genuine low sales.
         </div>
       </div>
 
       <div class="decision-row">
         <div class="decision-title">Point-in-time SCD Type 2 and unknown member (-1)</div>
         <div class="decision-copy">
-          Using <code>LEAD()</code> over customer address changes preserves 198 historical relocations inside <code>gold.dim_customer</code>. Walk-in purchases without customer identifiers map deterministically to surrogate key <code>-1</code> instead of breaking fact table foreign keys.
+          Using <code>LEAD()</code> over customer address changes preserves 198 historical relocations inside <code>gold.dim_customer</code>. Walk-in purchases without customer identifiers map deterministically to surrogate key <code>-1</code> so fact table foreign keys stay intact without dropping cash sales.
         </div>
       </div>
 
       <div class="decision-row">
         <div class="decision-title">Updatable Bronze views for RFC-4180 BULK INSERT</div>
         <div class="decision-copy">
-          Staging tables store audit columns (<code>_ingested_at</code>, <code>_source_file</code>, <code>_batch_id</code>) with default constraints, while native <code>BULK INSERT FORMAT='CSV'</code> targets lightweight projections through updatable views to avoid column count mismatches.
+          Staging tables store audit columns (<code>_ingested_at</code>, <code>_source_file</code>, <code>_batch_id</code>) with default constraints, while native <code>BULK INSERT FORMAT='CSV'</code> targets lightweight projections through updatable views to avoid column count mismatches against source CSV headers.
         </div>
       </div>
     </div>
@@ -113,13 +279,31 @@ tests/test_reconciliation.py::test_gold_fact_sales_integrity        PASSED [100%
   </section>
 
   <section aria-labelledby="qa-heading">
-    <h2 id="qa-heading">Automated orchestration and reconciliation</h2>
+    <h2 id="qa-heading">Batch execution log and reconciliation tests</h2>
     <div class="terminal-code">
       <div class="terminal-code-head">
-        <span>python -m pipeline.runner + pytest</span>
-        <span>Verified against SQLEXPRESS</span>
+        <span>BATCH-20261127-181442 + pytest</span>
+        <span>Verified against SQLEXPRESS (4s runtime)</span>
       </div>
       <pre><code>{pytestOutput}</code></pre>
+    </div>
+  </section>
+
+  <section aria-labelledby="serving-heading">
+    <h2 id="serving-heading">Serving layer and next iterations</h2>
+    <div class="decision-list">
+      {servingViews.map((v) => (
+        <div class="decision-row">
+          <div class="decision-title mono">{v.name}</div>
+          <div class="decision-copy">{v.detail}</div>
+        </div>
+      ))}
+      <div class="decision-row">
+        <div class="decision-title">What I would build next</div>
+        <div class="decision-copy">
+          Add incremental watermark loads for daily POS drops instead of full batch refreshes, and run the 6 <code>pytest</code> checks inside CI against a containerized SQL Server instance.
+        </div>
+      </div>
     </div>
   </section>
 </CaseStudyLayout>

@@ -30,7 +30,7 @@ export interface ProfileData {
 
 export const profile: ProfileData = {
   name: 'Dimas Bratakusumah',
-  role: 'Junior data engineer in Bandung, Indonesia',
+  role: 'Junior Data Engineer · Bandung, Indonesia (UTC+7)',
   location: 'Bandung',
   timezone: 'UTC+7',
   githubUrl: 'https://github.com/DimasBaskara666',

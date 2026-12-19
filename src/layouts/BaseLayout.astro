@@ -14,8 +14,10 @@ interface Props {
   emailAddress?: string;
   pageType?: 'website' | 'article' | 'profile';
   ogImage?: string;
+  ogImageAlt?: string;
   publishedTime?: string;
   tags?: string[];
+  noindex?: boolean;
   activeNav?: 'work' | 'about';
 }
 
@@ -27,8 +29,10 @@ const {
   emailAddress = profile.email,
   pageType = 'website',
   ogImage,
+  ogImageAlt,
   publishedTime,
   tags,
+  noindex = false,
   activeNav,
 } = Astro.props;
 ---
@@ -44,6 +48,7 @@ const {
     <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href="/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin />
 
     <script is:inline>
       (function () {
@@ -72,8 +77,10 @@ const {
       canonicalUrl={canonicalUrl}
       pageType={pageType}
       ogImage={ogImage}
+      ogImageAlt={ogImageAlt}
       publishedTime={publishedTime}
       tags={tags}
+      noindex={noindex}
     />
   </head>
   <body>

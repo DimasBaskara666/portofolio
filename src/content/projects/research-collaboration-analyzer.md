@@ -1,10 +1,12 @@
 ---
-title: "Research collaboration network analyzer"
+title: "Collab Identifier: research collaboration network analyzer"
 domain: "software"
 category: "research"
-year: "Apr 2025"
-summary: "PyQt6 desktop app for co-authorship network analysis with NetworkX and registered software copyright."
-rowMetric: "HKI EC002025156074\nPrivate case study"
+year: "Jun 2025"
+status: "completed"
+summary: "PyQt6 desktop app for co-authorship network analysis with NetworkX, published in Library Hi Tech (Scopus Q1) and registered under HKI copyright."
+rowMetric: "HKI EC002025156074\nScopus Q1 journal"
+liveUrl: "https://doi.org/10.1108/LHT-08-2025-0202"
 technicalContext: "Desktop Application / BRIN Internship"
 metrics:
   - label: "Architecture"

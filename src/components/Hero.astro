@@ -20,7 +20,7 @@ const {
     <h1 id="hero-title">{name}</h1>
     <p class="role">{role}</p>
     <p class="thesis">
-      I build SQL warehouses and Python pipelines that hold bad data back for review instead of quietly dropping it.
+      I build SQL Server warehouses and Python ETL pipelines that quarantine defective rows with error codes instead of dropping them.
     </p>
     <div class="actions">
       <a class="btn" href="/work/nusantara-retail/">See the warehouse project</a>
@@ -76,21 +76,6 @@ const {
     flex-wrap: wrap;
     align-items: center;
     margin-top: 2.4rem;
-  }
-
-  .btn {
-    display: inline-block;
-    background: var(--ink);
-    color: var(--bg);
-    text-decoration: none;
-    padding: 0.7rem 1.15rem;
-    border-radius: var(--radius-xs);
-    font-size: 0.98rem;
-    transition: opacity var(--transition-fast);
-  }
-
-  .btn:hover {
-    opacity: 0.88;
   }
 
   .link {

@@ -5,13 +5,6 @@ export interface ProjectMetric {
   value: string;
 }
 
-export interface ArchitectureStep {
-  step: number;
-  label: string;
-  description: string;
-  tag?: string;
-}
-
 export interface ProjectItem {
   id: string;
   title: string;
@@ -21,14 +14,10 @@ export interface ProjectItem {
   summary: string;
   rowMetric?: string;
   caseStudyUrl?: string;
-  technicalContext?: string;
-  status?: 'completed' | 'in-progress' | 'planned';
   metrics: ProjectMetric[];
   technologies: string[];
   githubUrl?: string;
   liveUrl?: string;
-  architectureSteps: ArchitectureStep[];
-  featured?: boolean;
 }
 
 export interface SkillItem {

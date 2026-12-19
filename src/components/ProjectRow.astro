@@ -7,9 +7,15 @@ interface Props {
 
 const { project } = Astro.props;
 
-const href = project.caseStudyUrl || project.githubUrl || null;
-const isExternal = Boolean(!project.caseStudyUrl && project.githubUrl);
-const actionLabel = project.caseStudyUrl ? 'Case study' : project.githubUrl ? 'GitHub' : '';
+const href = project.caseStudyUrl || project.githubUrl || project.liveUrl || null;
+const isExternal = Boolean(!project.caseStudyUrl && (project.githubUrl || project.liveUrl));
+const actionLabel = project.caseStudyUrl
+  ? 'Case study'
+  : project.githubUrl
+    ? 'GitHub'
+    : project.liveUrl
+      ? 'DOI'
+      : '';
 
 const metricText = project.rowMetric || `${project.metrics[0]?.value || ''}`;
 const metricLines = metricText.split('\n');
@@ -80,7 +86,8 @@ const metricLines = metricText.split('\n');
   a.row:focus-visible {
     background: var(--ink);
     color: var(--bg);
-    outline: none;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
   }
 
   a.row:hover .dim,

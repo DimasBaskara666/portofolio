@@ -13,13 +13,6 @@
   --panel-rule: #25464D;
   --tube: #17343A;
 
-  /* Semantic aliases */
-  --bg-canvas: var(--bg);
-  --bg-surface: var(--wall);
-  --text-primary: var(--ink);
-  --text-secondary: var(--ink-2);
-  --border-subtle: var(--rule);
-
   /* Typography */
   --font-sans: 'Schibsted Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

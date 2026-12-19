@@ -9,24 +9,24 @@ export const competencies: CompetencyGroup[] = [
       'Automated batch ingestion, schema conformance, quarantine error isolation, and dimensional warehousing.',
     skills: [
       {
-        name: 'SQL Server (T-SQL) & PostgreSQL',
-        context: 'Stored Procedures, Window Functions (LEAD, LAG, ROW_NUMBER), CTEs, and non-clustered indexing.',
+        name: 'SQL Server (T-SQL), PostgreSQL & MySQL',
+        context: 'Stored procedures, CTEs, window functions (LEAD, LAG, ROW_NUMBER), non-clustered indexing, and SSMS.',
       },
       {
-        name: 'Python (pyodbc, pandas, pytest)',
-        context: 'CLI pipeline orchestration, multi-step batch runners, and automated row reconciliation checks.',
+        name: 'Medallion Architecture & Kimball Modeling',
+        context: 'Bronze-Silver-Gold table separation, SCD Type 2 history tracking, and unknown member (-1) fallbacks.',
       },
       {
-        name: 'Medallion Architecture & SCD Type 2',
-        context: 'Bronze-Silver-Gold table separation, Unknown Member (-1) handling, and customer history tracking.',
-      },
-      {
-        name: 'Data Quality Quarantine & Control',
+        name: 'Data Quality Quarantine & Audit Control',
         context: 'Dual-stream validation routing malformed rows with error codes and centralized etl.pipeline_run audit logs.',
       },
       {
-        name: 'Automated Batch Scheduling',
-        context: 'GitHub Actions cron pipelines, SQLite WAL state snapshots, and deterministic deduplication.',
+        name: 'Python ETL & Verification (pyodbc, pandas, pytest)',
+        context: 'CLI pipeline orchestration, multi-step batch runners, SQLite WAL checkpointing, and automated row reconciliation checks.',
+      },
+      {
+        name: 'Batch Scheduling & CLI (GitHub Actions, Linux)',
+        context: 'Cron ingestion workflows, YAML rule configuration, and deterministic orphan db-state snapshots.',
       },
     ],
   },
@@ -35,44 +35,36 @@ export const competencies: CompetencyGroup[] = [
     title: 'Software Engineering',
     pillar: 'software',
     description:
-      'Modular Python applications, REST service contracts, desktop tools, and versioned delivery.',
+      'Modular Python applications, desktop analysis tools, web deployments, and versioned delivery.',
     skills: [
       {
-        name: 'Python & Application Structure',
-        context: 'Typed modules, configuration-driven rules (YAML), and mocked test fixtures.',
+        name: 'Python Desktop GUI (PyQt6)',
+        context: 'Multithreaded QThread analysis application (Collab Identifier) built and copyrighted (HKI EC002025156074) during BRIN research.',
       },
       {
-        name: 'Desktop GUI (PyQt6)',
-        context: 'Multithreaded QThread analysis tools built and copyrighted during BRIN research.',
+        name: 'Web Backend (Laravel & SQLite)',
+        context: 'Responsive web application built and deployed to production during internship at Enclave.',
       },
       {
-        name: 'Backend & Containers (FastAPI, Laravel, Docker)',
-        context: 'REST API design, SQLite-backed web apps, and reproducible container environments.',
-      },
-      {
-        name: 'Version Control (Git / GitHub)',
-        context: 'Branch isolation, orphan db-state snapshots, and automated CI test checks.',
+        name: 'Version Control & Testing (Git / GitHub)',
+        context: 'Branch isolation, mocked pytest fixtures, and automated CI test verification.',
       },
     ],
   },
   {
     id: 'research-ml',
-    title: 'Research & Applied ML',
+    title: 'Research & Applied NLP',
     pillar: 'ai',
     description:
       'Scholarly corpus engineering, neural topic modeling, and controlled ranking evaluation.',
     skills: [
       {
-        name: 'Topic Modeling (BERTopic, LDA, NMF)',
-        context: 'Benchmarked across 11,111 papers using coherence metrics and recommendation ranking.',
+        name: 'Topic Modeling & Semantic Retrieval',
+        context: 'BERTopic, LDA, NMF, and Sentence-Transformers (SPECTER) benchmarked across 11,111 papers (IEEE IC3INA 2026 Best Paper).',
       },
       {
-        name: 'Semantic Retrieval (Sentence-Transformers / SPECTER)',
-        context: 'Dense embedding pipelines and cosine-similarity profile matching.',
-      },
-      {
-        name: 'Evaluation & Data Tooling (scikit-learn, NetworkX)',
-        context: 'NDCG@5, MRR, and graph centrality computation on bibliographic datasets.',
+        name: 'Evaluation & Graph Analytics (scikit-learn, NetworkX)',
+        context: 'NDCG@5, MRR, and co-authorship centrality metrics for Scopus bibliographic datasets (Library Hi Tech, Scopus Q1).',
       },
     ],
   },

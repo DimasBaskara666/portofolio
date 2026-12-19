@@ -2,7 +2,7 @@
 title: "Topic modeling and researcher recommendation"
 domain: "ai"
 category: "research"
-year: "2025 - 2026"
+year: "Sep 2026"
 status: "completed"
 summary: "Thesis benchmark of BERTopic, LDA and NMF across 11,111 papers. Won Best Paper at IEEE IC3INA 2026."
 rowMetric: "11,111 papers\nNDCG@5 0.736"

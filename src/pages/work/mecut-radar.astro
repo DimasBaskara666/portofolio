@@ -53,6 +53,7 @@ pytest -v --cov=mecut_radar --cov-report=term-missing
   title="MECUT Radar"
   description="Scheduled technology news ingestion and alerting pipeline on GitHub Actions using SQLite WAL and an orphan db-state Git branch."
   year="Sep 2026"
+  publishedTime="2026-09-01"
   contextLabel="Case study 02 / Python + SQLite + GitHub Actions"
   problemStatement="Automated news monitors typically require managed cloud storage or persistent VMs to avoid duplicate alerts across runs. MECUT Radar runs every three hours on ephemeral GitHub Actions runners at zero infrastructure cost by committing compacted SQLite snapshots to an isolated Git branch."
   githubUrl="https://github.com/DimasBaskara666/mecut-radar"
@@ -70,9 +71,22 @@ pytest -v --cov=mecut_radar --cov-report=term-missing
     { label: 'Storage check', value: 'SQLite WAL + integrity_check' },
     { label: 'Verification', value: '183 pytest passed · 92% cov' },
   ]}
+  nextCaseStudy={{
+    label: 'Previous case study',
+    title: 'Nusantara Retail Data Pipeline & Warehouse',
+    href: '/work/nusantara-retail/',
+  }}
 >
   <section aria-labelledby="pipeline-heading">
     <h2 id="pipeline-heading">Pipeline execution stages</h2>
+    <div class="stage-flow" aria-label="Five pipeline stages">
+      {steps.map((s) => (
+        <div class="stage-node">
+          <span class="stage-node-step mono">{s.step} / {s.layer}</span>
+          <span class="stage-node-name">{s.title}</span>
+        </div>
+      ))}
+    </div>
     <div class="decision-list">
       {steps.map((s) => (
         <div class="decision-row">
@@ -122,6 +136,32 @@ pytest -v --cov=mecut_radar --cov-report=term-missing
         <span>Zero external infrastructure</span>
       </div>
       <pre><code>{persistenceSnippet}</code></pre>
+    </div>
+  </section>
+
+  <section aria-labelledby="tradeoffs-heading">
+    <h2 id="tradeoffs-heading">Known trade-offs and operational limits</h2>
+    <div class="decision-list">
+      <div class="decision-row">
+        <div class="decision-title">Single-writer concurrency</div>
+        <div class="decision-copy">
+          Git-backed SQLite only supports one scheduled writer at a time. The workflow uses a GitHub Actions <code>concurrency</code> group so overlapping manual and cron runs cannot overwrite <code>db-state</code>.
+        </div>
+      </div>
+
+      <div class="decision-row">
+        <div class="decision-title">Binary snapshot size</div>
+        <div class="decision-copy">
+          Using <code>git commit-tree</code> without a parent keeps <code>db-state</code> to one root commit instead of accumulating binary history across hundreds of cron executions.
+        </div>
+      </div>
+
+      <div class="decision-row">
+        <div class="decision-title">External feed volatility</div>
+        <div class="decision-copy">
+          Per-source timeouts and batch dispatch caps prevent a stalled RSS host or bursty Hacker News cycle from hitting Telegram Bot API rate limits.
+        </div>
+      </div>
     </div>
   </section>
 </CaseStudyLayout>

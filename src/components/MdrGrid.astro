@@ -39,6 +39,7 @@
     display: grid;
     grid-template-columns: repeat(9, 1fr);
     gap: 0.15rem 0.1rem;
+    min-height: 12.75rem;
     margin: 1.1rem 0 1rem;
     font-family: var(--font-mono);
     font-size: clamp(1rem, 3.6vw, 1.22rem);
@@ -71,7 +72,7 @@
   :global(button.mdr-cell.held) {
     background: var(--panel-ink);
     color: var(--panel);
-    cursor: help;
+    cursor: pointer;
     transition: background-color 0.35s, color 0.35s;
   }
 
@@ -97,9 +98,15 @@
     font-family: var(--font-mono);
     font-size: 0.74rem;
     color: var(--panel-dim);
-    min-height: 3.4em;
+    min-height: 4.8em;
     margin-top: 0.6rem;
     line-height: 1.5;
+  }
+
+  @media (max-width: 420px) {
+    .readout {
+      min-height: 6.2em;
+    }
   }
 
   .readout :global(b) {
@@ -147,7 +154,7 @@
         code: 'ERR_NIK_INVALID',
         table: 'crm_customers',
         rule: 'NIK must be 16 numeric digits',
-        n: '83 customers held',
+        n: '65 customers held',
       },
       '2,4': {
         g: '#',
@@ -161,33 +168,33 @@
         code: 'ERR_QTY_NON_POSITIVE',
         table: 'pos_transaction_items',
         rule: 'quantity must be above zero',
-        n: '631 line items held',
+        n: '243 line items held',
       },
       '5,3': {
         g: '#',
         code: 'ERR_BIRTH_DATE_INVALID',
         table: 'crm_customers',
         rule: 'birth date missing or future-dated',
-        n: '83 customers held',
+        n: '18 customers held',
       },
       '3,1': {
         g: '?',
         code: 'ERR_ORPHAN_SKU',
         table: 'pos_transaction_items',
         rule: 'SKU not found in crm_products',
-        n: '631 line items held',
+        n: '304 line items held',
       },
       '4,6': {
         g: '0',
         code: 'ERR_PRICE_ZERO_OR_NEGATIVE',
         table: 'pos_transaction_items',
         rule: 'unit price must be above zero',
-        n: '631 line items held',
+        n: '84 line items held',
       },
     };
 
     const order = ['0,7', '2,4', '1,2', '5,3', '3,1', '4,6'];
-    const share = [42, 92, 211, 41, 210, 210]; // Sums to 806 quarantined rows
+    const share = [65, 92, 243, 18, 304, 84]; // Exact SQL Server counts summing to 806 quarantined rows
     const DEFAULT_PROMPT = 'Hover or focus a boxed value to inspect why it was quarantined.';
 
     const plain: HTMLSpanElement[] = [];
@@ -202,10 +209,18 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'mdr-cell';
-          btn.textContent = rnd();
+          const glyph = document.createElement('span');
+          glyph.className = 'mdr-glyph';
+          glyph.setAttribute('aria-hidden', 'true');
+          glyph.textContent = rnd();
+          const sr = document.createElement('span');
+          sr.className = 'sr-only';
+          sr.textContent = `Held value: ${held[key].code}`;
+          btn.appendChild(glyph);
+          btn.appendChild(sr);
           btn.dataset.key = key;
           btn.setAttribute('aria-expanded', 'false');
-          btn.setAttribute('aria-label', `Held value: ${held[key].code}`);
+          btn.setAttribute('aria-hidden', 'true');
           btn.tabIndex = -1;
           heldEls[key] = btn;
           grid.appendChild(btn);
@@ -245,7 +260,9 @@
       const el = heldEls[key];
       if (!el || !held[key]) return;
       el.classList.add('held');
-      el.textContent = held[key].g;
+      const glyph = el.querySelector('.mdr-glyph');
+      if (glyph) glyph.textContent = held[key].g;
+      el.removeAttribute('aria-hidden');
       el.tabIndex = 0;
       el.addEventListener('mouseenter', () => show(el));
       el.addEventListener('focus', () => show(el));

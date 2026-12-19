@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 864">
   <style>
     :root {
-      --p0: #181716;
-      --p1: #EDE6DD;
-      --p2: #181716;
-      --p3: #EDE6DD;
-      --p4: #C86B4A;
+      --p0: #17343A;
+      --p1: #EEF0EC;
+      --p2: #17343A;
+      --p3: #EEF0EC;
+      --p4: #4D6368;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --p0: #EDE6DD;
-        --p1: #C86B4A;
-        --p2: #EDE6DD;
-        --p3: #C86B4A;
-        --p4: #181716;
+        --p0: #A8D8D6;
+        --p1: #0E2A30;
+        --p2: #A8D8D6;
+        --p3: #0E2A30;
+        --p4: #7FA7AA;
       }
     }
     .p0 { fill: var(--p0); }

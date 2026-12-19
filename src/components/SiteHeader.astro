@@ -49,9 +49,9 @@ const isWork = activeNav === 'work' || (!isAbout && (currentPath === '/' || curr
         type="button"
         class="mode"
         id="theme-toggle"
-        title="Toggle light/dark theme"
+        title="After hours: switch to dark mode"
         aria-pressed="false"
-        aria-label="Switch to dark mode (After hours)"
+        aria-label="After hours: switch to dark mode"
       >
         <span class="mode-dot" aria-hidden="true">◐</span>
         <span class="mode-text">After hours</span>
@@ -202,11 +202,11 @@ const isWork = activeNav === 'work' || (!isAbout && (currentPath === '/' || curr
       }
       toggleBtn?.setAttribute(
         'aria-label',
-        isDark ? 'Switch to light mode (Hallway)' : 'Switch to dark mode (After hours)'
+        isDark ? 'Hallway: switch to light mode' : 'After hours: switch to dark mode'
       );
       toggleBtn?.setAttribute(
         'title',
-        isDark ? 'Switch to light mode (Hallway)' : 'Switch to dark mode (After hours)'
+        isDark ? 'Hallway: switch to light mode' : 'After hours: switch to dark mode'
       );
     }
 
